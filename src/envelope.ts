@@ -56,10 +56,13 @@ export type ClientControl =
   | { t: 'push'; platform: PushPlatform; token: string }
   | { t: 'rekey'; secret: string }
   | { t: 'revoke' }
-  | { t: 'wake' };
+  | { t: 'wake' }
+  | { t: 'ping' };
 
+// heartbeat is set by a relay that answers ping with pong; an older relay closes on an unknown message.
 export type RelayControl =
-  | { t: 'welcome'; peer: boolean; buffered: number; maxFrameBytes: number }
+  | { t: 'welcome'; peer: boolean; buffered: number; maxFrameBytes: number; heartbeat?: boolean }
+  | { t: 'pong' }
   | { t: 'peer'; online: boolean }
   | { t: 'error'; code: 'auth' | 'limit' | 'frame' | 'proto' | 'revoked'; message: string };
 
