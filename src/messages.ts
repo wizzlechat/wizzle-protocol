@@ -23,6 +23,8 @@ export type Capabilities = {
   rooms: boolean;
   // The host installs the latest bridge itself when wizzle sends update_bridge.
   updateBridge: boolean;
+  // A send whose msgId the bridge already took is dropped, so wizzle can send one again safely.
+  resend: boolean;
 };
 
 export type AgentStatus = 'idle' | 'running' | 'waiting' | 'offline' | 'error' | 'paused';

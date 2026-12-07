@@ -112,7 +112,11 @@ export class Session {
     if (frame.type !== FRAME_DATA) throw new Error('not a data frame');
     const epoch = this.epochs.find((e) => equal(e.id, frame.epoch));
     if (!epoch) return { kind: 'unknownEpoch' };
-    if (frame.seq <= epoch.recvSeq) return { kind: 'duplicate' };
+    if (frame.seq <= epoch.recvSeq) {
+      // A repeat is acked with what its epoch already holds, so the sender can drop it even after this side restarted.
+      this.lastRecv = { id: epoch.id, seq: epoch.recvSeq };
+      return { kind: 'duplicate' };
+    }
     if (frame.payload.length < NONCE_BYTES + TAG_BYTES) return { kind: 'badTag' };
     const aad = frameHeader(encodeFrame({ ...frame, payload: new Uint8Array(0) }));
     const nonce = frame.payload.subarray(0, NONCE_BYTES);

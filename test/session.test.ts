@@ -73,6 +73,19 @@ test('duplicates, tampering, and foreign epochs are rejected', () => {
   assert.equal(bridge.open(foreign).kind, 'unknownEpoch');
 });
 
+test('a repeat is acked with its epoch, also by a side restored from saved state', () => {
+  const { wizzle, bridge } = pair();
+  handshake(wizzle, bridge);
+  const frame = wizzle.seal(utf8('once'));
+  bridge.open(decodeFrame(frame));
+  const restored = bridgeSession(wizzleKeys.publicKey, bridgeKeys, psk, JSON.parse(JSON.stringify(bridge.exportState())) as SessionState);
+  assert.equal(restored.ack(), null);
+  assert.equal(restored.open(decodeFrame(frame)).kind, 'duplicate');
+  const ack = decodeFrame(restored.ack() as Uint8Array);
+  assert.ok(equal(ack.epoch, decodeFrame(frame).epoch));
+  assert.equal(ack.seq, decodeFrame(frame).seq);
+});
+
 test('wrong psk fails at confirm, never at data', () => {
   const { wizzle, bridge } = pair(psk, nodeCrypto.randomBytes(32));
   const hs1 = decodeFrame(wizzle.beginHandshake());
